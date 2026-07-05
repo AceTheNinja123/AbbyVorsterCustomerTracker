@@ -1,0 +1,63 @@
+@model AbbyVorsterCustomerTracker.Models.Customer
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Customer" : "Edit Customer";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Save" method="post" class="row g-3">
+    <div class="col-md-12 customerInfo">
+        <label asp-for="Name" class="form-label">Name</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-12 customerInfo">
+        <label asp-for="Address" class="form-label">Address</label>
+        <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 customerInfo">
+        <label asp-for="TelephoneNumber" class="form-label">Telephone Number</label>
+        <input asp-for="TelephoneNumber" class="form-control" />
+        <span asp-validation-for="TelephoneNumber" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 customerInfo">
+        <label asp-for="ContactPersonName" class="form-label">Contact Person</label>
+        <input asp-for="ContactPersonName" class="form-control" />
+        <span asp-validation-for="ContactPersonName" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 customerInfo">
+        <label asp-for="ContactPersonEmail" class="form-label">Contact Email</label>
+        <input asp-for="ContactPersonEmail" class="form-control" />
+        <span asp-validation-for="ContactPersonEmail" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 customerInfo">
+        <label asp-for="VatNumber" class="form-label">VAT Number</label>
+        <input asp-for="VatNumber" class="form-control" />
+        <span asp-validation-for="VatNumber" class="text-danger"></span>
+    </div>
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="col-md-12 customerInfoBtnGroup">
+        <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-secondary" onclick="location.href='@Url.Action("Index", "Customer")'">
+        Cancel
+   </button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+}

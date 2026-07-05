@@ -1,0 +1,153 @@
+@model AbbyVorsterCustomerTracker.Models.CustomerListViewModel
+
+@{
+    ViewData["Title"] = "Customers";
+}
+
+@functions {
+    string SortIcon(string field, string currentField, bool currentDescending)
+    {
+        if (field != currentField)
+        {
+            return "<i class=\"bi bi-arrow-down-up ms-1\"></i>";
+        }
+
+        return currentDescending
+            ? "<i class=\"bi bi-arrow-down ms-1\"></i>"
+            : "<i class=\"bi bi-arrow-up ms-1\"></i>";
+    }
+}
+
+<div class="mb-4">
+    <a class="btn btn-primary" asp-controller="Customer" asp-action="Create">
+        <i class="bi bi-plus-circle me-2"></i>Add New Customer
+    </a>
+</div>
+
+<form method="get" class="filters">
+    <div class="filters">
+        <div class="col-md-4">
+            <label for="nameFilter" class="form-label">Name</label>
+            <input type="text" class="form-control" id="nameFilter" name="nameFilter" value="@Model.NameFilter" />
+        </div>
+        <div class="col-md-4">
+            <label for="vatFilter" class="form-label">VAT Number</label>
+            <input type="text" class="form-control" id="vatFilter" name="vatFilter" value="@Model.VatNumberFilter" />
+        </div>
+        <div class="col-md-4 align-self-end">
+            <button type="submit" class="btn btn-secondary">
+                <i class="bi bi-funnel me-2"></i>Filter
+            </button>
+            <button type="button" class="btn btn-secondary"
+                    onclick="window.location.href='@Url.Action("Index", "Customer")';">
+                <i class="bi bi-x-circle me-2"></i>Clear
+            </button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>
+                <a class="sort-link"
+                   href="@Url.Action("Index", "Customer", new { sortField = "Name", sortDesc = Model.SortField == "Name" ? !Model.SortDescending : false, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">
+                    <span>Name</span>
+                    @Html.Raw(SortIcon("Name", Model.SortField, Model.SortDescending))
+                </a>
+            </th>
+            <th>
+                <a class="sort-link"
+                   href="@Url.Action("Index", "Customer", new { sortField = "Address", sortDesc = Model.SortField == "Address" ? !Model.SortDescending : false, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">
+                    <span>Address</span>
+                    @Html.Raw(SortIcon("Address", Model.SortField, Model.SortDescending))
+                </a>
+            </th>
+            <th>
+                <a class="sort-link"
+                   href="@Url.Action("Index", "Customer", new { sortField = "TelephoneNumber", sortDesc = Model.SortField == "TelephoneNumber" ? !Model.SortDescending : false, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">
+                    <span>Telephone</span>
+                    @Html.Raw(SortIcon("TelephoneNumber", Model.SortField, Model.SortDescending))
+                </a>
+            </th>
+            <th>
+                <a class="sort-link"
+                   href="@Url.Action("Index", "Customer", new { sortField = "ContactPersonName", sortDesc = Model.SortField == "ContactPersonName" ? !Model.SortDescending : false, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">
+                    <span>Contact Person</span>
+                    @Html.Raw(SortIcon("ContactPersonName", Model.SortField, Model.SortDescending))
+                </a>
+            </th>
+            <th>
+                <a class="sort-link"
+                   href="@Url.Action("Index", "Customer", new { sortField = "ContactPersonEmail", sortDesc = Model.SortField == "ContactPersonEmail" ? !Model.SortDescending : false, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">
+                    <span>Contact Email</span>
+                    @Html.Raw(SortIcon("ContactPersonEmail", Model.SortField, Model.SortDescending))
+                </a>
+            </th>
+            <th>
+                <a class="sort-link"
+                   href="@Url.Action("Index", "Customer", new { sortField = "VatNumber", sortDesc = Model.SortField == "VatNumber" ? !Model.SortDescending : false, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">
+                    <span>VAT Number</span>
+                    @Html.Raw(SortIcon("VatNumber", Model.SortField, Model.SortDescending))
+                </a>
+            </th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var customer in Model.Customers)
+        {
+            <tr>
+                <td>@customer.Name</td>
+                <td>@customer.Address</td>
+                <td>@customer.TelephoneNumber</td>
+                <td>@customer.ContactPersonName</td>
+                <td>@customer.ContactPersonEmail</td>
+                <td>@customer.VatNumber</td>
+                <td class="action-buttons">
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Customer" asp-action="Edit"
+                       asp-route-id="@customer.Id">
+                        <i class="bi bi-pencil"></i>
+                        Edit
+                    </a>
+                    <form id="delete-form-@customer.Id" method="post"
+                          action="@Url.Action("Delete", "Customer", new { id = customer.Id })" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                onclick="confirmDelete('delete-form-@customer.Id')">
+                            <i class="bi bi-trash"></i>
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Customers pagination">
+        <ul class="pagination">
+            <li class="page-item @(Model.PageIndex == 1 ? "disabled" : "")">
+                <a class="page-link"
+                   href="@Url.Action("Index", new { page = Model.PageIndex - 1, sortField = Model.SortField, sortDesc = Model.SortDescending, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">
+                    Previous
+                </a>
+            </li>
+            @for (var page = 1; page <= Model.TotalPages; page++)
+            {
+                <li class="page-item @(page == Model.PageIndex ? "active" : "")">
+                    <a class="page-link"
+                       href="@Url.Action("Index", new { page, sortField = Model.SortField, sortDesc = Model.SortDescending, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">
+                        @(page)
+                    </a>
+                </li>
+            }
+            <li class="page-item @(Model.PageIndex == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link"
+                   href="@Url.Action("Index", new { page = Model.PageIndex + 1, sortField = Model.SortField, sortDesc = Model.SortDescending, nameFilter = Model.NameFilter, vatFilter = Model.VatNumberFilter })">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
